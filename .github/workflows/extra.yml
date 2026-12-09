@@ -1,0 +1,27 @@
+name: extra
+on:
+  workflow_dispatch:
+jobs:
+  extra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: datasize_loso,        args: "datasize --scenario loso --models SVM,RF,LDA,CNN --seeds 0,1,2"}
+          - {name: bandlimit_within,     args: "bandlimit --scenario within --models CNN --seeds 0,1,2"}
+          - {name: bandlimit_loso,       args: "bandlimit --scenario loso --models CNN --seeds 0"}
+          - {name: tune_within,          args: "tune --scenario within --models SVM,kNN,RF,LDA"}
+          - {name: tune_loso_fast,       args: "tune --scenario loso --models SVM,kNN,LDA"}
+          - {name: tune_loso_rf,         args: "tune --scenario loso --models RF"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install numpy scipy pandas scikit-learn
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python prepare_data.py
+      - run: python extra.py ${{ matrix.args }} --out extra_${{ matrix.name }}.csv
+      - uses: actions/upload-artifact@v4
+        with: {name: "extra-${{ matrix.name }}", path: "extra_*.csv"}
