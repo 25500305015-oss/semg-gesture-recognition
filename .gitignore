@@ -1,5 +1,4 @@
+windows.npz
 *.zip
-*.txt
-*.npz
 EMG_data_for_gestures-master/
 __pycache__/

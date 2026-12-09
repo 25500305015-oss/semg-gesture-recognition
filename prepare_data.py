@@ -1,6 +1,11 @@
-"""Download the UCI EMG Data for Gestures dataset, preprocess it and save windows."""
+"""Download the UCI EMG Data for Gestures dataset, preprocess it and save windows.
+
+Output: windows.npz with X (N,8,80), y (1-6), g (subject id), rec (recording 1/2).
+Expected: X.shape == (11591, 8, 80), class counts [1940 1857 1926 1949 1953 1966].
+Rows that cannot be parsed (one malformed row in subject 34, recording 1) are skipped.
+"""
 import glob, os
-import numpy as np
+import numpy as np, pandas as pd
 from scipy.signal import butter, sosfiltfilt, iirnotch, filtfilt
 
 URL = "https://archive.ics.uci.edu/static/public/481/emg+data+for+gestures.zip"
@@ -16,7 +21,8 @@ bn, an = iirnotch(50, 30, fs=FS)
 
 X, y, g, rec = [], [], [], []
 for f in files:
-    a = np.loadtxt(f, skiprows=1)[OFFSET::5]
+    df = pd.read_csv(f, sep="\t", on_bad_lines="skip").apply(pd.to_numeric, errors="coerce").dropna()
+    a = df.values[OFFSET::5]                       # every 5th row -> 200 Hz grid
     sig = filtfilt(bn, an, sosfiltfilt(sos, a[:, 1:9], axis=0), axis=0)
     lab = a[:, 9].astype(int)
     subj = int(os.path.basename(os.path.dirname(f)))
@@ -29,4 +35,5 @@ for f in files:
 
 X, y, g, rec = map(np.array, (X, y, g, rec))
 print(X.shape, np.bincount(y)[1:])
+assert X.shape == (11591, 8, 80), "window count differs from the paper"
 np.savez_compressed("windows.npz", X=X, y=y, g=g, rec=rec)

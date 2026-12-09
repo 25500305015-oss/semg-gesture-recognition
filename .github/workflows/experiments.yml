@@ -1,0 +1,50 @@
+name: experiments
+on:
+  workflow_dispatch:
+jobs:
+  classic:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {scenario: loso,   thr: "0",    models: "SVM,kNN,RF,LDA", rfseeds: "0,1,2,3,4"}
+          - {scenario: within, thr: "0",    models: "SVM,kNN,RF,LDA", rfseeds: "0,1,2,3,4"}
+          - {scenario: loso,   thr: "0.05", models: "SVM,RF,LDA",     rfseeds: "0"}
+          - {scenario: loso,   thr: "0.1",  models: "SVM,RF,LDA",     rfseeds: "0"}
+          - {scenario: loso,   thr: "0.2",  models: "SVM,RF,LDA",     rfseeds: "0"}
+          - {scenario: within, thr: "0.05", models: "SVM,RF,LDA",     rfseeds: "0"}
+          - {scenario: within, thr: "0.1",  models: "SVM,RF,LDA",     rfseeds: "0"}
+          - {scenario: within, thr: "0.2",  models: "SVM,RF,LDA",     rfseeds: "0"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install numpy scipy pandas scikit-learn
+      - run: python prepare_data.py
+      - run: python classic.py --scenario ${{ matrix.scenario }} --thr ${{ matrix.thr }} --models ${{ matrix.models }} --rf-seeds ${{ matrix.rfseeds }} --out classic_${{ matrix.scenario }}_${{ matrix.thr }}.csv
+      - uses: actions/upload-artifact@v4
+        with: {name: "classic-${{ matrix.scenario }}-${{ matrix.thr }}", path: "classic_*.csv"}
+  cnn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {mode: within, seeds: "0,1,2,3,4"}
+          - {mode: loso, seeds: "0"}
+          - {mode: loso, seeds: "1"}
+          - {mode: loso, seeds: "2"}
+          - {mode: loso, seeds: "3"}
+          - {mode: loso, seeds: "4"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install numpy scipy pandas scikit-learn
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python prepare_data.py
+      - run: python cnn_loso.py --mode ${{ matrix.mode }} --seeds ${{ matrix.seeds }} --out cnn_${{ matrix.mode }}_s${{ matrix.seeds == '0,1,2,3,4' && 'all' || matrix.seeds }}
+      - uses: actions/upload-artifact@v4
+        with: {name: "cnn-${{ matrix.mode }}-${{ strategy.job-index }}", path: "cnn_*.csv"}
