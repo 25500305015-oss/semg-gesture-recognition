@@ -143,8 +143,8 @@ def run_subject(s, files, epochs, cnn=True):
                 for i in idx: pred(spec(Xte[i:i + 1]))
                 timing["CNN"] = (time.perf_counter() - t0) / 100 * 1000
         print("done", name, flush=True)
-    # within-session control: alternate trials (runs of identical label) of D1_T1 -> even trials train, odd trials test
-    X1, y1 = D[(1, 1)][400]; tr = np.concatenate([[0], np.cumsum(y1[1:] != y1[:-1])])
+    # within-session control: alternate trials (each grasp segment plus the rest that follows it) of D1_T1 -> even trials train, odd trials test
+    X1, y1 = D[(1, 1)][400]; start = np.concatenate([[y1[0] != lut[0]], (y1[1:] != y1[:-1]) & (y1[1:] != lut[0])]); tr = np.cumsum(start)
     Xa, ya, Xb, yb = X1[tr % 2 == 0], y1[tr % 2 == 0], X1[tr % 2 == 1], y1[tr % 2 == 1]
     Fa, Fb = features(Xa), features(Xb)
     for mn in ["SVM", "kNN", "RF", "LDA"]:
