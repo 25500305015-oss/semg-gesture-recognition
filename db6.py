@@ -59,14 +59,14 @@ def make(name):
     if name == "RF": return make_pipeline(StandardScaler(), RandomForestClassifier(200, random_state=0, n_jobs=-1))
 
 
-def cnn_fit(Xtr, ytr, epochs, batch=64, seed=0):
+def cnn_fit(Xtr, ytr, epochs, batch=64, seed=0, ncls=8):
     import torch, torch.nn as nn
     torch.manual_seed(seed); np.random.seed(seed)
     mu = Xtr.mean((0, 2, 3), keepdims=True); sd = Xtr.std((0, 2, 3), keepdims=True) + 1e-8
     Xt = torch.tensor((Xtr - mu) / sd); yt = torch.tensor(ytr)
     m = nn.Sequential(nn.Conv2d(NCH, 32, 3, padding=1), nn.BatchNorm2d(32), nn.ReLU(),
                       nn.Conv2d(32, 64, 3, padding=1), nn.BatchNorm2d(64), nn.ReLU(),
-                      nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Dropout(0.3), nn.Linear(64, 8))
+                      nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Dropout(0.3), nn.Linear(64, ncls))
     opt = torch.optim.Adam(m.parameters(), 1e-3); lf = nn.CrossEntropyLoss()
     for _ in range(epochs):
         m.train(); perm = torch.randperm(len(Xt))
@@ -94,6 +94,11 @@ def run_subject(s, files, epochs, cnn=True):
         emg, rs = load_file(f)
         D[(d, t)] = {L: windows(emg, rs, L) for L in LENS.values()}
         print("loaded", f, {L: len(D[(d, t)][L][1]) for L in LENS.values()}, flush=True)
+    allr = np.concatenate([D[k][400][1] for k in D]); cls = np.unique(allr)
+    print('labels', {int(c): int((allr == c).sum()) for c in cls}, flush=True)
+    lut = np.zeros(int(cls.max()) + 1, dtype=np.int64); lut[cls] = np.arange(len(cls))
+    for k in D:
+        for L in D[k]: D[k][L] = (D[k][L][0], lut[D[k][L][1]])
     res = []
     tests = {"M1": [(1, 2), (2, None), (3, None), (4, None), (5, None)], "M2": [(2, None), (3, None), (4, None), (5, None)]}
     def get(day, t, L):
@@ -128,7 +133,7 @@ def run_subject(s, files, epochs, cnn=True):
                 timing[mn] = (time.perf_counter() - t0) / 100 * 1000
         if cnn:
             Str = spec(Xtr)
-            pred = cnn_fit(Str, ytr, epochs)
+            pred = cnn_fit(Str, ytr, epochs, ncls=len(cls))
             for (d, t) in tests[name]:
                 Xte, yte = get(d, t, 400); p = pred(spec(Xte)); a, f = score(yte, p)
                 res.append(dict(subject=s, train=name, model="CNN", test=f"D{d}" + (f"_T{t}" if t else ""), L=400, acc=a, f1=f))
