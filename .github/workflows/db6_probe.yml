@@ -4,4 +4,4 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: for p in a b; do curl -sIL -m 40 https://ninapro.hevs.ch/files/DB6_Preproc/DB6_s5_$p.zip | rg -i "^HTTP|content-length"; done
+      - run: for p in a b; do curl -sIL -m 40 https://ninapro.hevs.ch/files/DB6_Preproc/DB6_s5_$p.zip | grep -iE "^HTTP|content-length"; done
