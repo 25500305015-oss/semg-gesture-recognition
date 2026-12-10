@@ -143,16 +143,16 @@ def run_subject(s, files, epochs, cnn=True):
                 for i in idx: pred(spec(Xte[i:i + 1]))
                 timing["CNN"] = (time.perf_counter() - t0) / 100 * 1000
         print("done", name, flush=True)
-    # within-session control: first half of D1_T1 (train) -> second half (test), 5-window gap
-    X1, y1 = D[(1, 1)][400]; h = len(y1) // 2
-    Xa, ya, Xb, yb = X1[:h], y1[:h], X1[h + 5:], y1[h + 5:]
+    # within-session control: alternate trials (runs of identical label) of D1_T1 -> even trials train, odd trials test
+    X1, y1 = D[(1, 1)][400]; tr = np.concatenate([[0], np.cumsum(y1[1:] != y1[:-1])])
+    Xa, ya, Xb, yb = X1[tr % 2 == 0], y1[tr % 2 == 0], X1[tr % 2 == 1], y1[tr % 2 == 1]
     Fa, Fb = features(Xa), features(Xb)
     for mn in ["SVM", "kNN", "RF", "LDA"]:
         a_, f_ = score(yb, make(mn).fit(Fa, ya).predict(Fb))
-        res.append(dict(subject=s, train="S0", model=mn, test="D1_T1_second_half", L=400, acc=a_, f1=f_))
+        res.append(dict(subject=s, train="S0", model=mn, test="D1_T1_odd_trials", L=400, acc=a_, f1=f_))
     if cnn:
         pred = cnn_fit(spec(Xa), ya, epochs, ncls=len(cls)); a_, f_ = score(yb, pred(spec(Xb)))
-        res.append(dict(subject=s, train="S0", model="CNN", test="D1_T1_second_half", L=400, acc=a_, f1=f_))
+        res.append(dict(subject=s, train="S0", model="CNN", test="D1_T1_odd_trials", L=400, acc=a_, f1=f_))
     return res, timing
 
 
