@@ -22,6 +22,8 @@ m = d4[(d4.train == "M1")].groupby(["model", "test"]).acc.agg(["mean", "std"]).r
 L += ["## M1 accuracy by test day\n", m.to_markdown(), "\n"]
 m2 = d4[(d4.train == "M2")].groupby(["model", "test"]).acc.agg(["mean", "std"]).round(3)
 L += ["## M2 (day 1, both sessions) accuracy by test day\n", m2.to_markdown(), "\n"]
+s0 = d4[d4.train == "S0"].groupby("model")[["acc", "f1"]].agg(["mean", "std"]).round(3)
+L += ["## Within-session control (D1 T1: first half train, second half test)\n", s0.to_markdown(), "\n"]
 w = []
 piv = g.pivot_table(index="subject", columns=["model", "cond"], values="acc")
 for mo in piv.columns.levels[0]:
