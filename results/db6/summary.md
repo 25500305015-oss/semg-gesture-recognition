@@ -6,8 +6,8 @@ Training M1 = day 1 session 1; M2 = day 1 sessions 1+2. Windows 400 ms, step 200
 
 |                                   |   ('acc', 'mean') |   ('acc', 'std') |   ('f1', 'mean') |   ('f1', 'std') |
 |:----------------------------------|------------------:|-----------------:|-----------------:|----------------:|
-| ('CNN', 'later day (D2-D5 mean)') |             0.35  |            0.112 |            0.241 |           0.098 |
-| ('CNN', 'same day (D1 T2)')       |             0.347 |            0.147 |            0.23  |           0.121 |
+| ('CNN', 'later day (D2-D5 mean)') |             0.352 |            0.116 |            0.243 |           0.101 |
+| ('CNN', 'same day (D1 T2)')       |             0.349 |            0.147 |            0.232 |           0.12  |
 | ('LDA', 'later day (D2-D5 mean)') |             0.394 |            0.095 |            0.301 |           0.101 |
 | ('LDA', 'same day (D1 T2)')       |             0.358 |            0.133 |            0.271 |           0.131 |
 | ('RF', 'later day (D2-D5 mean)')  |             0.437 |            0.088 |            0.326 |           0.108 |
@@ -22,11 +22,11 @@ Training M1 = day 1 session 1; M2 = day 1 sessions 1+2. Windows 400 ms, step 200
 
 |                  |   mean |   std |
 |:-----------------|-------:|------:|
-| ('CNN', 'D1_T2') |  0.347 | 0.147 |
-| ('CNN', 'D2')    |  0.353 | 0.119 |
-| ('CNN', 'D3')    |  0.354 | 0.083 |
-| ('CNN', 'D4')    |  0.339 | 0.124 |
-| ('CNN', 'D5')    |  0.353 | 0.138 |
+| ('CNN', 'D1_T2') |  0.349 | 0.147 |
+| ('CNN', 'D2')    |  0.355 | 0.122 |
+| ('CNN', 'D3')    |  0.358 | 0.088 |
+| ('CNN', 'D4')    |  0.341 | 0.127 |
+| ('CNN', 'D5')    |  0.355 | 0.141 |
 | ('LDA', 'D1_T2') |  0.358 | 0.133 |
 | ('LDA', 'D2')    |  0.392 | 0.097 |
 | ('LDA', 'D3')    |  0.413 | 0.077 |
@@ -53,10 +53,10 @@ Training M1 = day 1 session 1; M2 = day 1 sessions 1+2. Windows 400 ms, step 200
 
 |               |   mean |   std |
 |:--------------|-------:|------:|
-| ('CNN', 'D2') |  0.438 | 0.101 |
+| ('CNN', 'D2') |  0.439 | 0.103 |
 | ('CNN', 'D3') |  0.414 | 0.077 |
-| ('CNN', 'D4') |  0.424 | 0.094 |
-| ('CNN', 'D5') |  0.411 | 0.127 |
+| ('CNN', 'D4') |  0.425 | 0.094 |
+| ('CNN', 'D5') |  0.411 | 0.128 |
 | ('LDA', 'D2') |  0.463 | 0.081 |
 | ('LDA', 'D3') |  0.476 | 0.088 |
 | ('LDA', 'D4') |  0.488 | 0.127 |
@@ -75,9 +75,20 @@ Training M1 = day 1 session 1; M2 = day 1 sessions 1+2. Windows 400 ms, step 200
 | ('kNN', 'D5') |  0.447 | 0.141 |
 
 
+## Within-session control (D1 T1: first half train, second half test)
+
+| model   |   ('acc', 'mean') |   ('acc', 'std') |   ('f1', 'mean') |   ('f1', 'std') |
+|:--------|------------------:|-----------------:|-----------------:|----------------:|
+| CNN     |             0.285 |            0.057 |            0.14  |           0.031 |
+| LDA     |             0.315 |            0.047 |            0.148 |           0.02  |
+| RF      |             0.325 |            0.059 |            0.157 |           0.023 |
+| SVM     |             0.319 |            0.058 |            0.158 |           0.02  |
+| kNN     |             0.298 |            0.048 |            0.142 |           0.016 |
+
+
 ## Drop from same day to later days (paired over subjects)
 
-- CNN: same day minus later days = -0.003, Wilcoxon p = 0.9219
+- CNN: same day minus later days = -0.004, Wilcoxon p = 0.9219
 - LDA: same day minus later days = -0.036, Wilcoxon p = 0.3750
 - RF: same day minus later days = +0.049, Wilcoxon p = 0.1055
 - SVM: same day minus later days = +0.006, Wilcoxon p = 0.9219
@@ -85,10 +96,10 @@ Training M1 = day 1 session 1; M2 = day 1 sessions 1+2. Windows 400 ms, step 200
 
 ## CNN vs classical on later days
 
-- CNN minus LDA (later days, M1): -0.044, Wilcoxon p = 0.4316
-- CNN minus RF (later days, M1): -0.088, Wilcoxon p = 0.0098
-- CNN minus SVM (later days, M1): -0.075, Wilcoxon p = 0.1602
-- CNN minus kNN (later days, M1): -0.078, Wilcoxon p = 0.0645
+- CNN minus LDA (later days, M1): -0.042, Wilcoxon p = 0.4922
+- CNN minus RF (later days, M1): -0.085, Wilcoxon p = 0.0059
+- CNN minus SVM (later days, M1): -0.072, Wilcoxon p = 0.1934
+- CNN minus kNN (later days, M1): -0.075, Wilcoxon p = 0.0645
 
 ## Window length sweep (classical, M1; accuracy by window length in ms)
 
@@ -108,7 +119,7 @@ Training M1 = day 1 session 1; M2 = day 1 sessions 1+2. Windows 400 ms, step 200
 
 |        |   SVM |   kNN |    RF |   LDA |   CNN |   cpus |
 |:-------|------:|------:|------:|------:|------:|-------:|
-| median |  0.46 |  0.53 |  8.36 |  0.4  |  0.84 |      4 |
-| max    |  0.66 |  0.82 | 14.32 |  0.65 |  1.15 |      4 |
+| median |  0.57 |  0.71 | 11.27 |  0.57 |  1.08 |      4 |
+| max    |  0.65 |  0.86 | 14.72 |  0.67 |  1.36 |      4 |
 
 Offline estimate on a CI runner, batch size 1; not evidence of real-time performance on an embedded device.
