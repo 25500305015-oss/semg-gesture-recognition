@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "sEMG gesture recognition: classical classifiers versus spectrogram CNN on the UCI EMG Data for Gestures dataset"
+authors:
+  - family-names: "Cetin"
+    given-names: "Fadime"
+    affiliation: "Sakarya University of Applied Sciences"
+license: MIT
+repository-code: "https://github.com/25500305015-oss/semg-gesture-recognition"
