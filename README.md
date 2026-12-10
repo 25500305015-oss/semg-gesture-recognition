@@ -8,10 +8,7 @@ Code accompanying the paper "Kisiye Ozel ve Kisiden Bagimsiz sEMG Hareket Tanima
 
 1. `python prepare_data.py` downloads the dataset, downsamples to 200 Hz, filters (4th-order zero-phase Butterworth 20-95 Hz, 50 Hz notch), cuts 400 ms windows with 100 ms step and writes `windows.npz`.
    Expected output: shape `(11591, 8, 80)` and class counts `[1940 1857 1926 1949 1953 1966]`.
-2. `python classic.py` runs the classical classifiers (leave-one-subject-out and subject-specific scenarios).
-3. `python cnn_loso.py` runs the spectrogram CNN.
-4. `python extra.py` runs the additional analyses (training-size control, band-limited CNN, nested tuning).
-5. `python analyze.py` aggregates results (accuracy, macro-F1, bootstrap CIs, Wilcoxon tests).
+2. `classic.py`, `cnn_loso.py`, `extra.py` and `analyze.py` run the classical classifiers, the spectrogram CNN, the additional analyses and the aggregation. All take command-line arguments (`--help`); the exact commands used for the paper are in `.github/workflows/experiments.yml` and `.github/workflows/extra.yml`.
 
 Experiments were run through the GitHub Actions workflows in `.github/workflows/`. Raw per-subject outputs and summary tables are in `results/` (`results/summary.md`, `results/extra_summary.md`).
 
